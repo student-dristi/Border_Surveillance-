@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cable Cam Details - Sky Sentinel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0c1426 0%, #1a2332 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: #30d158;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: #30d158;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #28a745;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .cam-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .cam-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #30d158;
+        }
+
+        .cam-subtitle {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .coordinates {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(48, 209, 88, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .camera-feed {
+            min-height: 400px;
+        }
+
+        .feed-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(48, 209, 88, 0.3);
+            overflow: hidden;
+        }
+
+        .feed-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(48, 209, 88, 0.1), transparent);
+            animation: scan 4s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .feed-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 2;
+        }
+
+        .recording-indicator {
+            background: rgba(255, 69, 58, 0.9);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .recording-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .feed-info {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .feed-icon {
+            font-size: 3rem;
+            color: #30d158;
+            margin-bottom: 1rem;
+        }
+
+        .feed-text {
+            color: #888;
+            text-align: center;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .control-btn {
+            background: rgba(48, 209, 88, 0.1);
+            border: 1px solid rgba(48, 209, 88, 0.3);
+            color: #30d158;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .control-btn:hover {
+            background: rgba(48, 209, 88, 0.2);
+            border-color: rgba(48, 209, 88, 0.5);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .pan-tilt-control {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            grid-template-rows: 1fr auto 1fr;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            max-width: 150px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .direction-btn {
+            background: rgba(48, 209, 88, 0.1);
+            border: 1px solid rgba(48, 209, 88, 0.3);
+            color: #30d158;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .direction-btn:hover {
+            background: rgba(48, 209, 88, 0.2);
+        }
+
+        .zoom-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .zoom-slider {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .zoom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #30d158;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-active {
+            background: #30d158;
+            box-shadow: 0 0 10px rgba(48, 209, 88, 0.5);
+        }
+
+        .status-inactive {
+            background: #ff453a;
+            box-shadow: 0 0 10px rgba(255, 69, 58, 0.5);
+        }
+
+        .status-warning {
+            background: #ff9500;
+            box-shadow: 0 0 10px rgba(255, 149, 0, 0.5);
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .metric-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .motion-alert {
+            background: linear-gradient(135deg, #ff9500, #ffb347);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .refresh-btn {
+            background: #30d158;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .refresh-btn:hover {
+            background: #28a745;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-satellite-dish"></i>
+            <h1>CABLE CAM DETAILS</h1>
+        </div>
+        <button class="back-btn" onclick="goBackToDashboard()">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="cam-header">
+            <h1 class="cam-title" id="camTitle">CAM-001</h1>
+            <p class="cam-subtitle">High-Definition Surveillance Camera</p>
+            <div class="coordinates" id="camCoordinates">Lat: 24.5000, Lng: 90.5000</div>
+        </div>
+
+        <div class="grid">
+            <div class="left-panel">
+                <!-- Camera Feed -->
+                <div class="card camera-feed">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #30d158, #66e085);">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="card-title">Live Camera Feed</div>
+                    </div>
+
+                    <div class="feed-container">
+                        <div class="feed-overlay">
+                            <div class="recording-indicator" id="recordingIndicator" style="display: none;">
+                                <div class="recording-dot"></div>
+                                REC
+                            </div>
+                            <div class="feed-info" id="feedInfo">
+                                4K • 30fps
+                            </div>
+                        </div>
+                        
+                        <i class="fas fa-video feed-icon"></i>
+                        <div class="feed-text">
+                            <strong id="feedStatus">Camera Feed Active</strong><br>
+                            <span id="feedDetails">Streaming in real-time</span><br>
+                            <small>Resolution: <span id="resolution">4K</span> • FPS: <span id="frameRate">30</span></small>
+                        </div>
+                    </div>
+
+                    <div id="motionAlert" class="motion-alert" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>MOTION DETECTED</strong><br>
+                            <span>Movement detected in camera view</span>
+                        </div>
+                    </div>
+
+                    <div class="controls-grid">
+                        <button class="control-btn" onclick="toggleRecording()">
+                            <i class="fas fa-record-vinyl"></i>
+                            <span id="recordBtn">Start Recording</span>
+                        </button>
+                        <button class="control-btn" onclick="takeSnapshot()">
+                            <i class="fas fa-camera"></i>
+                            Snapshot
+                        </button>
+                        <button class="control-btn" onclick="toggleNightVision()">
+                            <i class="fas fa-moon"></i>
+                            <span id="nightVisionBtn">Night Vision</span>
+                        </button>
+                        <button class="control-btn" onclick="resetPosition()">
+                            <i class="fas fa-home"></i>
+                            Reset Position
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Camera Controls -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #007aff, #4da6ff);">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <div class="card-title">Camera Controls</div>
+                    </div>
+
+                    <div class="zoom-control">
+                        <span>1x</span>
+                        <input type="range" class="zoom-slider" id="zoomSlider" min="1" max="10" value="1" oninput="updateZoom(this.value)">
+                        <span id="zoomValue">10x</span>
+                    </div>
+
+                    <div class="pan-tilt-control">
+                        <div></div>
+                        <button class="direction-btn" onclick="tiltUp()">
+                            <i class="fas fa-chevron-up"></i>
+                        </button>
+                        <div></div>
+                        
+                        <button class="direction-btn" onclick="panLeft()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div style="display: flex; align-items: center; justify-content: center; color: #666;">
+                            <i class="fas fa-crosshairs"></i>
+                        </div>
+                        <button class="direction-btn" onclick="panRight()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        
+                        <div></div>
+                        <button class="direction-btn" onclick="tiltDown()">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div></div>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Pan Angle:</span>
+                        <span class="metric-value" id="panAngle">0°</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Tilt Angle:</span>
+                        <span class="metric-value" id="tiltAngle">0°</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <!-- System Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #ff9500, #ffb347);">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div class="card-title">System Status</div>
+                    </div>
+
+                    <div class="status-indicator">
+                        <div class="status-dot status-active"></div>
+                        <span>Camera Online</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Battery Level:</span>
+                        <span class="metric-value" id="batteryLevel">85%</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Signal Strength:</span>
+                        <span class="metric-value" id="signalStrength">92%</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Temperature:</span>
+                        <span class="metric-value" id="temperature">24.5°C</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Storage Used:</span>
+                        <span class="metric-value" id="storageUsed">78%</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Last Update:</span>
+                        <span class="metric-value" id="lastUpdate">Just now</span>
+                    </div>
+                </div>
+
+                <!-- Recording Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #8e44ad, #b967db);">
+                            <i class="fas fa-film"></i>
+                        </div>
+                        <div class="card-title">Recording Status</div>
+                    </div>
+
+                    <div class="status-indicator">
+                        <div class="status-dot" id="recordingStatusDot"></div>
+                        <span id="recordingStatus">Standby</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Current Mode:</span>
+                        <span class="metric-value" id="currentMode">Surveillance</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Night Vision:</span>
+                        <span class="metric-value" id="nightVisionStatus">Off</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Motion Detection:</span>
+                        <span class="metric-value">Enabled</span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-label">Auto-Track:</span>
+                        <span class="metric-value">Enabled</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #e74c3c, #f39c12);">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="card-title">Quick Actions</div>
+                    </div>
+
+                    <button class="refresh-btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = {};
+        let isRecording = false;
+        let nightVisionActive = false;
+
+        // Load camera data from sessionStorage
+        function loadCamData() {
+            const data = sessionStorage.getItem('camDetailsData');
+            if (data) {
+                currentData = JSON.parse(data);
+                updateDisplay(currentData);
+            } else {
+                // Fallback data if no session data
+                currentData = {
+                    camId: 'CAM-001',
+                    lat: 24.5000,
+                    lng: 90.5000,
+                    isRecording: false,
+                    motionDetected: false,
+                    zoomLevel: 1,
+                    panAngle: 0,
+                    tiltAngle: 0,
+                    nightVision: false,
+                    resolution: '4K',
+                    frameRate: 30,
+                    storageUsed: 78,
+                    batteryLevel: 85,
+                    temperature: 24.5,
+                    signalStrength: 92,
+                    lastUpdate: new Date().toLocaleString()
+                };
+                updateDisplay(currentData);
+            }
+        }
+
+        function updateDisplay(data) {
+            // Update header
+            document.getElementById('camTitle').textContent = data.camId;
+            document.getElementById('camCoordinates').textContent = `Lat: ${data.lat.toFixed(4)}, Lng: ${data.lng.toFixed(4)}`;
+
+            // Update recording status
+            isRecording = data.isRecording;
+            const recordingIndicator = document.getElementById('recordingIndicator');
+            const recordingStatusDot = document.getElementById('recordingStatusDot');
+            const recordingStatus = document.getElementById('recordingStatus');
+            const recordBtn = document.getElementById('recordBtn');
+
+            if (isRecording) {
+                recordingIndicator.style.display = 'flex';
+                recordingStatusDot.className = 'status-dot status-warning';
+                recordingStatus.textContent = 'Recording';
+                recordBtn.textContent = 'Stop Recording';
+            } else {
+                recordingIndicator.style.display = 'none';
+                recordingStatusDot.className = 'status-dot status-active';
+                recordingStatus.textContent = 'Standby';
+                recordBtn.textContent = 'Start Recording';
+            }
+
+            // Update motion detection
+            const motionAlert = document.getElementById('motionAlert');
+            if (data.motionDetected) {
+                motionAlert.style.display = 'flex';
+                document.getElementById('feedDetails').innerHTML = '<span style="color: #ff9500;">⚠️ Motion detected in frame</span>';
+            } else {
+                motionAlert.style.display = 'none';
+                document.getElementById('feedDetails').textContent = 'Streaming in real-time';
+            }
+
+            // Update zoom
+            document.getElementById('zoomSlider').value = data.zoomLevel;
+            document.getElementById('zoomValue').textContent = data.zoomLevel + 'x';
+
+            // Update pan/tilt
+            document.getElementById('panAngle').textContent = data.panAngle + '°';
+            document.getElementById('tiltAngle').textContent = data.tiltAngle + '°';
+
+            // Update night vision
+            nightVisionActive = data.nightVision;
+            const nightVisionBtn = document.getElementById('nightVisionBtn');
+            const nightVisionStatus = document.getElementById('nightVisionStatus');
+            if (nightVisionActive) {
+                nightVisionBtn.textContent = 'Night Vision ON';
+                nightVisionStatus.textContent = 'Active';
+            } else {
+                nightVisionBtn.textContent = 'Night Vision OFF';
+                nightVisionStatus.textContent = 'Off';
+            }
+
+            // Update system status
+            document.getElementById('resolution').textContent = data.resolution;
+            document.getElementById('frameRate').textContent = data.frameRate;
+            document.getElementById('batteryLevel').textContent = data.batteryLevel + '%';
+            document.getElementById('signalStrength').textContent = data.signalStrength + '%';
+            document.getElementById('temperature').textContent = data.temperature + '°C';
+            document.getElementById('storageUsed').textContent = data.storageUsed + '%';
+            document.getElementById('lastUpdate').textContent = data.lastUpdate;
+        }
+
+        function toggleRecording() {
+            isRecording = !isRecording;
+            currentData.isRecording = isRecording;
+            updateDisplay(currentData);
+        }
+
+        function takeSnapshot() {
+            // Simulate taking snapshot
+            const btn = event.target.closest('.control-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Capturing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Captured!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 1000);
+            }, 1500);
+        }
+
+        function toggleNightVision() {
+            nightVisionActive = !nightVisionActive;
+            currentData.nightVision = nightVisionActive;
+            updateDisplay(currentData);
+        }
+
+        function resetPosition() {
+            currentData.panAngle = 0;
+            currentData.tiltAngle = 0;
+            updateDisplay(currentData);
+        }
+
+        function updateZoom(value) {
+            currentData.zoomLevel = parseInt(value);
+            document.getElementById('zoomValue').textContent = value + 'x';
+        }
+
+        function panLeft() {
+            currentData.panAngle = Math.max(0, currentData.panAngle - 15);
+            updateDisplay(currentData);
+        }
+
+        function panRight() {
+            currentData.panAngle = Math.min(359, currentData.panAngle + 15);
+            updateDisplay(currentData);
+        }
+
+        function tiltUp() {
+            currentData.tiltAngle = Math.min(90, currentData.tiltAngle + 10);
+            updateDisplay(currentData);
+        }
+
+        function tiltDown() {
+            currentData.tiltAngle = Math.max(-90, currentData.tiltAngle - 10);
+            updateDisplay(currentData);
+        }
+
+        function refreshData() {
+            const refreshBtn = document.querySelector('.refresh-btn');
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            refreshBtn.disabled = true;
+
+            setTimeout(() => {
+                // Generate new random data
+                currentData.motionDetected = Math.random() > 0.8;
+                currentData.batteryLevel = Math.floor(Math.random() * 30 + 70);
+                currentData.temperature = (Math.random() * 15 + 20).toFixed(1);
+                currentData.signalStrength = Math.floor(Math.random() * 30 + 70);
+                currentData.storageUsed = Math.floor(Math.random() * 40 + 60);
+                currentData.lastUpdate = new Date().toLocaleString();
+
+                updateDisplay(currentData);
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Data';
+                refreshBtn.disabled = false;
+            }, 1500);
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            if (!document.querySelector('.refresh-btn').disabled) {
+                refreshData();
+            }
+        }, 30000);
+
+        // Function to go back to dashboard
+        function goBackToDashboard() {
+            // Try to go back to the parent window/tab that opened this page
+            if (window.opener && !window.opener.closed) {
+                window.opener.focus();
+                window.close();
+            } else {
+                // If no opener, try to navigate to the main dashboard
+                window.location.href = 'border_surveillance_html.html';
+            }
+        }
+
+        // Load data when page loads
+        window.addEventListener('load', loadCamData);
+    </script>
+</body>
+</html>

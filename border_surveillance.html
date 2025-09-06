@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Sentinel - Border Surveillance Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>SKY SENTINEL</h1>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>System Online</span>
+                </div>
+                <div class="status-item">
+                    <span>Assets: 387/400</span>
+                </div>
+                <div class="status-item">
+                    <span>Active Patrols: 18</span>
+                </div>
+                <div class="alert-bell" id="alertBell">
+                    <i class="fas fa-bell"></i>
+                    <span class="alert-badge" id="alertBadge">0</span>
+                </div>
+            </div>
+
+            <div class="alert-dropdown" id="alertDropdown">
+                <div class="alert-header">
+                    <span class="alert-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Active Alerts
+                    </span>
+                    <button class="clear-alerts" onclick="clearAllAlerts()">Clear All</button>
+                </div>
+                <div class="alert-content" id="alertContent">
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="map-container">
+                <div class="zone-controls">
+                    <button class="zone-btn active" data-zone="all">All Sectors</button>
+                </div>
+                <!-- Geoman toolbar appears on the map; legacy drawing buttons removed -->
+                <div id="map"></div>
+            </div>
+
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Sector Overview</h3>
+                    <div class="zone-stats">
+                        <div class="stat-card">
+                            <div class="stat-number">387</div>
+                            <div class="stat-label">PIDs Active</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">48</div>
+                            <div class="stat-label">UAV Stations</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">35</div>
+                            <div class="stat-label">Surveillance Cams</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">18</div>
+                            <div class="stat-label">Active Patrols</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Active Alerts</h3>
+                    <div class="alert-panel">
+                        <div class="alert-item">
+                            <div style="display: flex; align-items: center;">
+                                <div class="alert-priority priority-high"></div>
+                                <div>
+                                    <div>Tripura - PID-089</div>
+                                    <div style="font-size: 11px; color: #999;">Human detection</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: #999;">2m ago</div>
+                        </div>
+                        <div class="alert-item">
+                            <div style="display: flex; align-items: center;">
+                                <div class="alert-priority priority-medium"></div>
+                                <div>
+                                    <div>Assam - UAV-03</div>
+                                    <div style="font-size: 11px; color: #999;">Low battery</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: #999;">5m ago</div>
+                        </div>
+                        <div class="alert-item">
+                            <div style="display: flex; align-items: center;">
+                                <div class="alert-priority priority-low"></div>
+                                <div>
+                                    <div>Meghalaya - CAM-12</div>
+                                    <div style="font-size: 11px; color: #999;">Maintenance due</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: #999;">1h ago</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Asset Legend</h3>
+                    <div class="asset-legend">
+                        <div class="legend-item">
+                            <div class="legend-icon pid-icon">
+                                <i class="fas fa-circle"></i>
+                            </div>
+                            <span>PIDs (387 units)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon uav-icon">
+                                <i class="fas fa-fighter-jet"></i>
+                            </div>
+                            <span>UAV Stations (48 units)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon cam-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <span>Surveillance Cams (35 units)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Border Statistics</h3>
+                    <div class="border-stats">
+                        <div class="border-stat">
+                            <span class="border-label">Total Border Length:</span>
+                            <span class="border-value">4,096 km</span>
+                        </div>
+                        <div class="border-stat">
+                            <span class="border-label">Coverage:</span>
+                            <span class="border-value">94.2%</span>
+                        </div>
+                        <div class="border-stat">
+                            <span class="border-label">Active Threats:</span>
+                            <span class="border-value">3</span>
+                        </div>
+                        <div class="border-stat">
+                            <span class="border-label">Response Time:</span>
+                            <span class="border-value">4.2 min</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

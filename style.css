@@ -1,0 +1,884 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0a;
+    color: #ffffff;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-rows: 60px 1fr;
+    height: 100vh;
+}
+
+.header {
+    background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+    border-bottom: 2px solid #00ff88;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: 0 2px 10px rgba(0, 255, 136, 0.3);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo i {
+    color: #00ff88;
+    font-size: 24px;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.logo h1 {
+    color: #00ff88;
+    font-size: 24px;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.status-bar {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.alert-bell {
+    position: relative;
+    background: rgba(255, 69, 58, 0.1);
+    border: 2px solid rgba(255, 69, 58, 0.3);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.alert-bell i {
+    color: #ff453a;
+    font-size: 16px;
+}
+
+.alert-bell:hover {
+    background: rgba(255, 69, 58, 0.2);
+    transform: scale(1.05);
+}
+
+.alert-bell.active {
+    animation: bellRing 0.5s ease-in-out infinite alternate;
+    border-color: #ff453a;
+    box-shadow: 0 0 15px rgba(255, 69, 58, 0.5);
+}
+
+@keyframes bellRing {
+    0% { transform: rotate(-10deg); }
+    100% { transform: rotate(10deg); }
+}
+
+.alert-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff453a;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.alert-dropdown {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    width: 420px;
+    background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+    border: 2px solid #ff453a;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    display: none;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.alert-dropdown.show {
+    display: block;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alert-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.alert-title {
+    color: #ff453a;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.clear-alerts {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ccc;
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.clear-alerts:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.alert-content {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.recent-encounter {
+    background: rgba(255, 69, 58, 0.15);
+    border-left: 4px solid #ff453a;
+    padding: 15px 20px;
+    margin: 10px;
+    border-radius: 5px;
+}
+
+.encounter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.encounter-title {
+    color: #ff453a;
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.encounter-time {
+    color: #999;
+    font-size: 12px;
+}
+
+.encounter-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.encounter-field {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+}
+
+.encounter-field .label {
+    color: #ccc;
+}
+
+.encounter-field .value {
+    color: #fff;
+    font-weight: bold;
+}
+
+.dispatch-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(255, 149, 0, 0.1);
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.dispatch-icon {
+    animation: pulse 1.5s infinite;
+    color: #ff9500;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.alert-list {
+    padding: 0 10px 10px;
+}
+
+.alert-item-detailed {
+    background: rgba(255, 255, 255, 0);
+    border-radius: 5px;
+    padding: 12px 15px;
+    margin: 8px 0;
+    border-left: 3px solid;
+    transition: background 0.2s ease;
+    cursor: pointer;
+}
+
+.alert-item-detailed:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.alert-item-detailed.high {
+    border-left-color: #ff453a;
+}
+
+.alert-item-detailed.medium {
+    border-left-color: #ff9500;
+}
+
+.alert-item-detailed.low {
+    border-left-color: #30d158;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: rgba(0, 255, 136, 0.1);
+    border-radius: 5px;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00ff88;
+    box-shadow: 0 0 5px #00ff88;
+    animation: statusPulse 2s infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    height: 100%;
+}
+
+.map-container {
+    position: relative;
+    background: #1a1a1a;
+}
+
+#map {
+    height: 100%;
+    width: 100%;
+    z-index: 0;
+}
+
+.zone-controls {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.zone-drawing-controls {
+    position: absolute;
+    top: 80px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.zone-btn {
+    padding: 8px 15px;
+    background: rgba(26, 26, 26, 0.9);
+    border: 2px solid #333;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.zone-btn.active {
+    border-color: #00ff88;
+    background: rgba(0, 255, 136, 0.2);
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+}
+
+.zone-btn:hover {
+    border-color: #00ff88;
+    transform: translateY(-2px);
+}
+
+.draw-btn {
+    padding: 6px 12px;
+    background: rgba(26, 26, 26, 0.9);
+    border: 2px solid #333;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 11px;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.draw-btn:hover {
+    border-color: #ff9500;
+    background: rgba(255, 149, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.draw-btn.active {
+    border-color: #ff453a;
+    background: rgba(255, 69, 58, 0.2);
+    box-shadow: 0 0 10px rgba(255, 69, 58, 0.3);
+}
+
+.draw-btn i {
+    font-size: 10px;
+}
+
+.sidebar {
+    background: linear-gradient(180deg, #1a1a1a, #0f0f0f);
+    border-left: 2px solid #00ff88;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.sidebar-section {
+    margin-bottom: 25px;
+}
+
+.sidebar-title {
+    color: #00ff88;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.zone-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.stat-card {
+    background: rgba(0, 255, 136, 0.05);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    background: rgba(0, 255, 136, 0.1);
+    transform: translateY(-2px);
+}
+
+.stat-number {
+    font-size: 20px;
+    font-weight: bold;
+    color: #00ff88;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #ccc;
+    margin-top: 5px;
+}
+
+.alert-panel {
+    background: rgba(255, 69, 58, 0.1);
+    border: 1px solid rgba(255, 69, 58, 0.3);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.alert-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.alert-item:last-child {
+    border-bottom: none;
+}
+
+.alert-priority {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+    animation: priorityPulse 2s infinite;
+}
+
+@keyframes priorityPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+.priority-high { 
+    background: #ff453a; 
+    box-shadow: 0 0 5px #ff453a; 
+}
+
+.priority-medium { 
+    background: #ff9500; 
+    box-shadow: 0 0 5px #ff9500; 
+}
+
+.priority-low { 
+    background: #30d158; 
+    box-shadow: 0 0 5px #30d158; 
+}
+
+.asset-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 5px;
+    transition: background 0.3s ease;
+}
+
+.legend-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.legend-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.pid-icon { 
+    background: #007aff; 
+    color: white;
+}
+
+.uav-icon { 
+    background: #ff9500; 
+    color: white;
+}
+
+.cam-icon { 
+    background: #30d158; 
+    color: white;
+}
+
+.border-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.border-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.border-label {
+    font-size: 12px;
+    color: #ccc;
+}
+
+.border-value {
+    font-size: 12px;
+    color: #00ff88;
+    font-weight: bold;
+}
+
+/* Map specific styling */
+.leaflet-control-container {
+    /* Removed filter to prevent flicker/hiding during zoom animations */
+    /* filter: invert(1) hue-rotate(180deg); */
+    position: relative;
+    z-index: 3000; /* Keep controls above map panes during zoom */
+}
+
+/* Ensure Geoman toolbar remains above during zoom and interactions */
+.leaflet-pm-toolbar,
+.leaflet-pm-actions-container,
+.leaflet-pm-draw,
+.leaflet-control-zoom {
+    position: relative;
+    z-index: 3001;
+}
+
+/* Ensure Leaflet's corner containers are above panes */
+.leaflet-top,
+.leaflet-bottom,
+.leaflet-left,
+.leaflet-right {
+    position: absolute; /* restore Leaflet default positioning so 'bottom' actually sits at bottom */
+    z-index: 3001;
+}
+
+/* Put Leaflet markers beneath polygons/overlays */
+.leaflet-pane.leaflet-marker-pane {
+    z-index: 300; /* default overlay pane is ~400, so this goes below */
+}
+
+.leaflet-popup-content-wrapper {
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 8px;
+}
+
+.leaflet-popup-tip {
+    background: #1a1a1a;
+}
+
+.leaflet-popup-content {
+    margin: 8px 12px;
+    line-height: 1.4;
+}
+
+/* Custom marker styles */
+.pid-marker {
+    background: #007aff !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 50% !important;
+    width: 8px !important;
+    height: 8px !important;
+}
+
+.uav-marker {
+    background: transparent !important;
+    border: none !important;
+    color: #ff9500;
+    font-size: 18px;
+    text-shadow: 0 0 5px rgba(255, 149, 0, 0.8);
+}
+
+.cam-marker {
+    background: transparent !important;
+    border: none !important;
+    color: #30d158;
+    font-size: 16px;
+    text-shadow: 0 0 5px rgba(48, 209, 88, 0.8);
+}
+
+.cam-circle-icon {
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.uav-circle-icon {
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.uav-animated-marker {
+    background: transparent !important;
+    border: none !important;
+    color: #ff9500;
+    font-size: 20px;
+    z-index: 1000;
+    transition: all 3s linear;
+    text-shadow: 0 0 8px rgba(255, 149, 0, 1);
+    animation: uavFlight 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes uavFlight {
+    0% { transform: translateY(-2px); }
+    100% { transform: translateY(2px); }
+}
+
+.uav-dispatch-indicator {
+    position: absolute;
+    background: rgba(255, 149, 0, 0.8);
+    border: 2px solid #ff9500;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    animation: dispatchPulse 2s infinite;
+    z-index: 1000;
+}
+
+@keyframes dispatchPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.7; }
+}
+
+/* Zone polygon styles */
+.zone-polygon-west-bengal {
+    stroke: #ff453a;
+    fill: rgba(255, 69, 58, 0.2);
+}
+
+.zone-polygon-assam {
+    stroke: #ff9500;
+    fill: rgba(255, 149, 0, 0.2);
+}
+
+.zone-polygon-meghalaya {
+    stroke: #007aff;
+    fill: rgba(0, 122, 255, 0.2);
+}
+
+.zone-polygon-tripura {
+    stroke: #30d158;
+    fill: rgba(48, 209, 88, 0.2);
+}
+
+.zone-polygon-mizoram {
+    stroke: #af52de;
+    fill: rgba(175, 82, 222, 0.2);
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr 280px;
+    }
+    
+    .zone-controls {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .zone-btn {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        display: none;
+    }
+    
+    .alert-dropdown {
+        width: 90vw;
+        right: 5vw;
+    }
+}
+
+/* Scrollbar styling */
+.sidebar::-webkit-scrollbar,
+.alert-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track,
+.alert-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb,
+.alert-content::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 136, 0.5);
+    border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover,
+.alert-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 136, 0.7);
+}
+
+/* Custom Popup Styling */
+.popup-content {
+    color: #fff;
+    font-family: Arial, sans-serif;
+    min-width: 250px;
+    padding: 5px;
+}
+
+.popup-header {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.popup-details {
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.popup-info {
+    font-size: 11px;
+    color: #ccc;
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.popup-info strong {
+    color: #fff;
+}
+
+.popup-info .status-active {
+    color: #30d158;
+}
+
+.popup-actions {
+    text-align: center;
+    display: flex; /* Use flexbox for alignment */
+    justify-content: center; /* Center buttons */
+    gap: 8px; /* Add space between buttons */
+}
+
+.popup-button {
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: background 0.3s ease;
+}
+
+.popup-button-details-pid {
+    background: #007aff;
+}
+
+.popup-button-details-pid:hover {
+    background: #0056b3;
+}
+
+.popup-button-details-cam {
+    background: #30d158;
+}
+
+.popup-button-details-cam:hover {
+    background: #249a44;
+}
+
+.popup-button-remove {
+    background: #e74c3c;
+}
+
+.popup-button-remove:hover {
+    background: #c0392b;
+}
+
+/* UAV Mission Marker Styles */
+.uav-mission-marker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #ff9500;
+    font-size: 20px;
+    text-shadow: 0 0 10px rgba(255, 149, 0, 1);
+    animation: uavMissionFlight 1s ease-in-out infinite alternate;
+}
+
+.uav-mission-marker i {
+    margin-bottom: 2px;
+}
+
+.eta-display {
+    background: rgba(0, 0, 0, 0.8);
+    color: #30d158;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 4px;
+    border-radius: 3px;
+    border: 1px solid #30d158;
+    margin-top: 2px;
+    white-space: nowrap;
+    box-shadow: 0 0 5px rgba(48, 209, 88, 0.5);
+}
+
+.battery-display {
+    background: rgba(0, 0, 0, 0.8);
+    color: #ff9500;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 1px 3px;
+    border-radius: 2px;
+    border: 1px solid #ff9500;
+    margin-top: 1px;
+    white-space: nowrap;
+    box-shadow: 0 0 3px rgba(255, 149, 0, 0.5);
+}
+
+@keyframes uavMissionFlight {
+    0% { transform: translateY(-3px) rotate(-2deg); }
+    100% { transform: translateY(3px) rotate(2deg); }
+}

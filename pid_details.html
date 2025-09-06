@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PID Details - Sky Sentinel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0c1426 0%, #1a2332 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: #007aff;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: #007aff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #0056b3;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .pid-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pid-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #007aff;
+        }
+
+        .pid-subtitle {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 122, 255, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-active {
+            background: #30d158;
+            box-shadow: 0 0 10px rgba(48, 209, 88, 0.5);
+        }
+
+        .status-inactive {
+            background: #ff453a;
+            box-shadow: 0 0 10px rgba(255, 69, 58, 0.5);
+        }
+
+        .status-warning {
+            background: #ff9500;
+            box-shadow: 0 0 10px rgba(255, 149, 0, 0.5);
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .metric-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .camera-feed {
+            grid-column: 1 / -1;
+            min-height: 400px;
+        }
+
+        .feed-placeholder {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feed-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: scan 3s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .feed-icon {
+            font-size: 3rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .feed-text {
+            color: #888;
+            text-align: center;
+        }
+
+        .detection-alert {
+            background: linear-gradient(135deg, #ff453a, #ff6b5a);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .detection-icon {
+            font-size: 1.5rem;
+        }
+
+        .refresh-btn {
+            background: #30d158;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .refresh-btn:hover {
+            background: #28a745;
+        }
+
+        .coordinates {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        #mainStatusBanner {
+            padding: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            transition: background-color 0.5s ease;
+        }
+
+        .command-center-layout {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .sensor-status-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sensor-module {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sensor-module h3 {
+            margin-bottom: 1rem;
+            color: #007aff;
+        }
+
+        .log-panel {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .log-panel h3 {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .log-container {
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .log-entry {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .log-entry span {
+            display: block;
+        }
+
+        .log-entry .timestamp {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .status-detected {
+            color: #ff453a;
+            font-weight: bold;
+        }
+
+        .status-no-detection {
+            color: #30d158;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-circle"></i>
+            <h1>PID SENSOR DETAILS</h1>
+        </div>
+        <button class="back-btn" onclick="window.close()">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="pid-header">
+            <h1 class="pid-title" id="pidTitle">PID-001</h1>
+            <p class="pid-subtitle">Passive Intrusion Detection System</p>
+            <div class="coordinates" id="pidCoordinates">Lat: 24.5000, Lng: 90.5000</div>
+        </div>
+
+        <div id="mainStatusBanner">System Operational</div>
+
+        <div class="command-center-layout">
+            <div class="sensor-status-area">
+                <div class="sensor-module">
+                    <h3>Overall Human Detection</h3>
+                    <p id="overallHumanDetectionStatus">No human presence detected</p>
+                </div>
+                <div class="sensor-module">
+                    <h3>PIR Sensor Status</h3>
+                    <p id="pirStatusText">No human presence detected</p>
+                </div>
+                <div class="sensor-module">
+                    <h3>mmWave Radar</h3>
+                    <p id="mmwaveStatusText">No Target</p>
+                </div>
+            </div>
+            <div class="log-panel">
+                <h3>Detection Log</h3>
+                <div id="logContainer" class="log-container">
+                    <!-- Log entries will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load PID data from sessionStorage
+        function loadPIDData() {
+            const data = sessionStorage.getItem('pidDetailsData');
+            if (data) {
+                const pidData = JSON.parse(data);
+                updateDisplay(pidData);
+            } else {
+                // Fallback data if no session data
+                const fallbackData = {
+                    pidId: 'PID-001',
+                    lat: 24.5000,
+                    lng: 90.5000,
+                    humanDetected: false,
+                    pirStatus: 'Active',
+                    mmwaveDistance: null,
+                    batteryLevel: 85,
+                    temperature: 24.5,
+                    humidity: 65,
+                    lastUpdate: new Date().toLocaleString()
+                };
+                updateDisplay(fallbackData);
+            }
+        }
+
+        function updateDisplay(data) {
+            // Update header
+            document.getElementById('pidTitle').textContent = data.pidId;
+            document.getElementById('pidCoordinates').textContent = `Lat: ${data.lat.toFixed(4)}, Lng: ${data.lng.toFixed(4)}`;
+
+            const banner = document.getElementById('mainStatusBanner');
+            const overallStatus = document.getElementById('overallHumanDetectionStatus');
+
+            if (data.humanDetected) {
+                // Update banner
+                banner.textContent = 'HUMAN DETECTED';
+                banner.style.backgroundColor = '#ff453a'; // Red
+
+                // Update overall status
+                overallStatus.textContent = 'Human Detected';
+                overallStatus.className = 'status-detected';
+
+                // Add to log
+                const logContainer = document.getElementById('logContainer');
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                const timestamp = new Date().toLocaleString();
+                logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span><span>Human Detected</span><span>[View Snapshot]</span>`;
+                logContainer.appendChild(logEntry);
+
+            } else {
+                // Update banner
+                banner.textContent = 'System Operational';
+                banner.style.backgroundColor = '#30d158'; // Green
+
+                // Update overall status
+                overallStatus.textContent = 'No human presence detected';
+                overallStatus.className = 'status-no-detection';
+            }
+
+            // Update PIR status text
+            const pirStatusTextEl = document.getElementById('pirStatusText');
+            if (data.pirStatus === 'Active' && data.humanDetected) {
+                 pirStatusTextEl.textContent = 'Human presence detected';
+            } else {
+                 pirStatusTextEl.textContent = 'No human presence detected';
+            }
+
+            // Update mmWave status text
+            const mmwaveStatusTextEl = document.getElementById('mmwaveStatusText');
+            if (data.mmwaveDistance) {
+                mmwaveStatusTextEl.textContent = `Target detected at ${data.mmwaveDistance}m`;
+            } else {
+                mmwaveStatusTextEl.textContent = 'No Target';
+            }
+        }
+
+        function refreshData() {
+            // Simulate refreshing data by generating new random data
+            const newData = {
+                pidId: document.getElementById('pidTitle').textContent,
+                lat: parseFloat(document.getElementById('pidCoordinates').textContent.split('Lat: ')[1].split(',')[0]),
+                lng: parseFloat(document.getElementById('pidCoordinates').textContent.split('Lng: ')[1]),
+                humanDetected: Math.random() > 0.8,
+                pirStatus: Math.random() > 0.1 ? 'Active' : 'Inactive',
+                mmwaveDistance: Math.random() > 0.8 ? (Math.random() * 50 + 10).toFixed(1) : null,
+                lastUpdate: new Date().toLocaleString()
+            };
+            updateDisplay(newData);
+        }
+
+        // Auto-refresh every 5 seconds
+        setInterval(refreshData, 5000);
+
+        // Load data when page loads
+        window.addEventListener('load', loadPIDData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAV Dock Details - Sky Sentinel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0c1426 0%, #1a2332 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: #ff9500;
+            font-size: 1.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: #ff9500;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #cc7700;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .uav-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .uav-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #ff9500;
+        }
+
+        .uav-subtitle {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .coordinates {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        #mainStatusBanner {
+            padding: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            transition: background-color 0.5s ease;
+        }
+
+        .command-center-layout {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .sensor-status-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sensor-module {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sensor-module h3 {
+            margin-bottom: 1rem;
+            color: #ff9500;
+        }
+
+        .log-panel {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .log-panel h3 {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .log-container {
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+
+        .log-entry {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .log-entry span {
+            display: block;
+        }
+
+        .log-entry .timestamp {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .status-active {
+            color: #30d158;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: #ff453a;
+            font-weight: bold;
+        }
+
+        .status-warning {
+            color: #ff9500;
+            font-weight: bold;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .metric-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .battery-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .battery-bar {
+            width: 30px;
+            height: 12px;
+            border: 1px solid #666;
+            border-radius: 2px;
+            position: relative;
+            background: #333;
+        }
+
+        .battery-fill {
+            height: 100%;
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+
+        .battery-high { background: #30d158; }
+        .battery-medium { background: #ff9500; }
+        .battery-low { background: #ff453a; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-fighter-jet"></i>
+            <h1>UAV DOCK DETAILS</h1>
+        </div>
+        <button class="back-btn" onclick="window.close()">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="uav-header">
+            <h1 class="uav-title" id="uavTitle">UAV-001</h1>
+            <p class="uav-subtitle">Unmanned Aerial Vehicle Station</p>
+            <div class="coordinates" id="uavCoordinates">Lat: 24.5000, Lng: 90.5000</div>
+        </div>
+
+        <div id="mainStatusBanner">System Operational</div>
+
+        <div class="command-center-layout">
+            <div class="sensor-status-area">
+                <div class="sensor-module">
+                    <h3>Flight Status</h3>
+                    <p id="flightStatusText">Docked</p>
+                    <div class="metric">
+                        <span class="metric-label">Current Mission:</span>
+                        <span class="metric-value" id="missionStatus">Standby</span>
+                    </div>
+                    <div class="metric" id="targetPIDMetric" style="display: none;">
+                        <span class="metric-label">Target PID:</span>
+                        <span class="metric-value" id="targetPID">-</span>
+                    </div>
+                </div>
+                
+                <div class="sensor-module" id="missionProgressModule" style="display: none;">
+                    <h3>Mission Progress</h3>
+                    <div class="metric-item">
+                        <div class="metric-label">Total Distance</div>
+                        <div class="metric-value" id="missionDistance">0.0 km</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Distance Covered</div>
+                        <div class="metric-value" id="distanceCovered">0.0 km</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Remaining Distance</div>
+                        <div class="metric-value" id="remainingDistance">0.0 km</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">ETA (Dynamic)</div>
+                        <div class="metric-value" id="missionETA">0:00</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Battery Time Left</div>
+                        <div class="metric-value" id="batteryTimeRemaining">-- min</div>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Progress:</span>
+                        <span class="metric-value" id="missionProgressPercent">0%</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); height: 8px; border-radius: 4px; margin-top: 10px;">
+                        <div id="missionProgressBar" style="background: #30d158; height: 100%; width: 0%; border-radius: 4px; transition: width 0.5s;"></div>
+                    </div>
+                </div>
+                
+                <div class="sensor-module">
+                    <h3>System Status</h3>
+                    <div class="metric">
+                        <span class="metric-label">Battery Level:</span>
+                        <span class="metric-value battery-indicator" id="batteryLevel">
+                            85%
+                            <div class="battery-bar">
+                                <div class="battery-fill battery-high" style="width: 85%"></div>
+                            </div>
+                        </span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">GPS Signal:</span>
+                        <span class="metric-value" id="gpsSignal">Strong (95%)</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Temperature:</span>
+                        <span class="metric-value" id="temperature">24.5°C</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Altitude:</span>
+                        <span class="metric-value" id="altitude">150m</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Speed:</span>
+                        <span class="metric-value" id="speed">0 km/h</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="log-panel">
+                <h3>Flight & Deployment Log</h3>
+                <div class="sensor-module" style="margin-bottom: 1rem; background: rgba(255, 149, 0, 0.1);">
+                    <div class="metric">
+                        <span class="metric-label">Last Deployment:</span>
+                        <span class="metric-value" id="lastDeployment">2024-07-29 14:30</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Flight Time:</span>
+                        <span class="metric-value" id="flightTime">45 min</span>
+                    </div>
+                    <div class="metric" id="launchCountdownMetric" style="display: none;">
+                        <span class="metric-label">Launch Countdown:</span>
+                        <span class="metric-value status-warning" id="launchCountdown">10s</span>
+                    </div>
+                </div>
+                <div id="logContainer" class="log-container">
+                    <!-- Log entries will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load UAV data from sessionStorage
+        function loadUAVData() {
+            const data = sessionStorage.getItem('uavDetailsData');
+            if (data) {
+                const uavData = JSON.parse(data);
+                updateDisplay(uavData);
+            } else {
+                // Generate dynamic fallback data that changes every second for testing
+                const now = Date.now();
+                const elapsedTime = Math.floor(now / 1000) % 600; // Reset every 10 minutes for longer missions
+                const totalDistance = 2.5;
+                // Force mission to be active for first 300 seconds of each 600-second cycle
+                const missionElapsed = elapsedTime % 600;
+                const isInMission = missionElapsed < 300;
+                const distanceCovered = isInMission ? Math.min(totalDistance, (missionElapsed / 300) * totalDistance) : totalDistance;
+                const remainingDistance = isInMission ? Math.max(0, totalDistance - distanceCovered) : 0;
+                const remainingETASeconds = isInMission ? Math.max(0, 300 - missionElapsed) : 0;
+                const remainingETA = remainingETASeconds / 60;
+                const missionProgress = (distanceCovered / totalDistance) * 100;
+                const batteryLevel = isInMission ? Math.max(20, 90 - (missionElapsed / 300) * 70) : 90;
+                
+                const fallbackData = {
+                    uavId: 'UAV-001',
+                    lat: 24.5000,
+                    lng: 90.5000,
+                    isActive: true,
+                    flightStatus: remainingETASeconds > 0 ? 'In Flight' : 'Docked',
+                    batteryLevel: Math.round(batteryLevel),
+                    flightTime: isInMission ? Math.round(missionElapsed / 60) : 0,
+                    altitude: remainingETASeconds > 0 ? Math.floor(Math.random() * 50 + 150) : 0,
+                    speed: remainingETASeconds > 0 ? Math.floor(Math.random() * 10 + 20) : 0,
+                    gpsSignal: Math.floor(Math.random() * 20 + 80),
+                    temperature: (Math.random() * 5 + 22).toFixed(1),
+                    missionStatus: remainingETASeconds > 0 ? 'Active Mission' : 'Standby',
+                    lastUpdate: new Date().toLocaleString(),
+                    // Dynamic mission data
+                    targetPID: remainingETASeconds > 0 ? 'PID-001' : null,
+                    distance: totalDistance.toFixed(2),
+                    distanceCovered: distanceCovered.toFixed(2),
+                    remainingDistance: remainingDistance.toFixed(2),
+                    remainingETA: remainingETA.toFixed(1),
+                    remainingETASeconds: remainingETASeconds,
+                    missionProgress: missionProgress.toFixed(1),
+                    batteryTimeRemaining: Math.round((batteryLevel / 100) * 60),
+                    elapsedTime: isInMission ? missionElapsed : 0
+                };
+                updateDisplay(fallbackData);
+            }
+        }
+
+        function updateDisplay(data) {
+            // Update header
+            document.getElementById('uavTitle').textContent = data.uavId;
+            document.getElementById('uavCoordinates').textContent = `Lat: ${data.lat.toFixed(4)}, Lng: ${data.lng.toFixed(4)}`;
+
+            const banner = document.getElementById('mainStatusBanner');
+            
+            if (data.isActive) {
+                if (data.flightStatus === 'In Flight') {
+                    banner.textContent = 'UAV IN FLIGHT - ACTIVE MISSION';
+                    banner.style.backgroundColor = '#ff9500';
+                } else if (data.launchCountdown > 0) {
+                    banner.textContent = `UAV LAUNCHING IN ${data.launchCountdown}s`;
+                    banner.style.backgroundColor = '#ff453a';
+                } else {
+                    banner.textContent = 'SYSTEM OPERATIONAL';
+                    banner.style.backgroundColor = '#30d158';
+                }
+            } else {
+                banner.textContent = 'SYSTEM OFFLINE';
+                banner.style.backgroundColor = '#ff453a';
+            }
+
+            // Update flight status
+            document.getElementById('flightStatusText').textContent = data.flightStatus;
+
+            // Update flight time (use elapsed time if available)
+            const flightTimeValue = data.elapsedTime ? Math.round(data.elapsedTime / 60) : data.flightTime;
+            document.getElementById('flightTime').textContent = `${flightTimeValue} min`;
+            document.getElementById('flightStatusText').className = data.isActive ? 'status-active' : 'status-inactive';
+            
+            // Update mission status
+            document.getElementById('missionStatus').textContent = data.missionStatus;
+
+            // Update target PID if available
+            if (data.targetPID) {
+                document.getElementById('targetPIDMetric').style.display = 'flex';
+                document.getElementById('targetPID').textContent = data.targetPID;
+            } else {
+                document.getElementById('targetPIDMetric').style.display = 'none';
+            }
+
+            // Update mission progress if in flight with enhanced dynamic data
+            console.log('Flight Status:', data.flightStatus, 'Distance:', data.distance, 'TargetPID:', data.targetPID);
+            // Show mission progress module if UAV is in flight OR if we have mission data
+            // Force show for testing when flight status is 'In Flight'
+            if (data.flightStatus === 'In Flight') {
+                document.getElementById('missionProgressModule').style.display = 'block';
+                document.getElementById('missionDistance').textContent = `${data.distance || '0.00'} km`;
+                
+                // Enhanced ETA display with seconds precision
+                const etaMinutes = Math.floor(parseFloat(data.remainingETA));
+                const etaSeconds = data.remainingETASeconds ? (data.remainingETASeconds % 60) : Math.round((parseFloat(data.remainingETA) - etaMinutes) * 60);
+                document.getElementById('missionETA').textContent = `${etaMinutes}:${Math.round(etaSeconds).toString().padStart(2, '0')}`;
+                
+                // Show distance covered and remaining - always update if data exists
+                document.getElementById('distanceCovered').textContent = `${data.distanceCovered || '0.00'} km`;
+                document.getElementById('remainingDistance').textContent = `${data.remainingDistance || '0.00'} km`;
+                document.getElementById('missionProgressPercent').textContent = `${data.missionProgress || '0'}%`;
+                document.getElementById('missionProgressBar').style.width = `${data.missionProgress || '0'}%`;
+                document.getElementById('batteryTimeRemaining').textContent = `${data.batteryTimeRemaining || '--'} min`;
+            } else {
+                console.log('Mission progress module hidden - Flight Status:', data.flightStatus, 'Distance:', data.distance);
+                document.getElementById('missionProgressModule').style.display = 'none';
+            }
+
+            // Update launch countdown if available
+            if (data.launchCountdown > 0) {
+                document.getElementById('launchCountdownMetric').style.display = 'flex';
+                document.getElementById('launchCountdown').textContent = `${data.launchCountdown}s`;
+            } else {
+                document.getElementById('launchCountdownMetric').style.display = 'none';
+            }
+
+            // Update system metrics
+            updateBatteryDisplay(data.batteryLevel);
+            document.getElementById('gpsSignal').textContent = `Strong (${data.gpsSignal}%)`;
+            document.getElementById('temperature').textContent = `${data.temperature}°C`;
+            document.getElementById('altitude').textContent = `${data.altitude}m`;
+            document.getElementById('speed').textContent = `${data.speed} km/h`;
+
+            // Update deployment info
+            const lastDeployment = data.lastDeployment || new Date().toLocaleString();
+            document.getElementById('lastDeployment').textContent = lastDeployment;
+            document.getElementById('flightTime').textContent = `${data.flightTime} min`;
+
+            // Clear previous logs and add current status
+            const logContainer = document.getElementById('logContainer');
+            logContainer.innerHTML = '';
+            
+            // Add enhanced log entries based on mission data
+            if (data.flightStatus === 'In Flight' && data.targetPID) {
+                addLogEntry(`Mission active: Responding to PID ${data.targetPID}`, 'deployment');
+                addLogEntry(`Total distance: ${data.distance}km`, 'info');
+                if (data.distanceCovered !== undefined) {
+                    addLogEntry(`Distance covered: ${data.distanceCovered}km`, 'info');
+                }
+                if (data.remainingDistance !== undefined) {
+                    addLogEntry(`Remaining distance: ${data.remainingDistance}km`, 'info');
+                }
+                if (data.remainingETA !== undefined) {
+                    const etaMin = Math.floor(parseFloat(data.remainingETA));
+                    const etaSec = data.remainingETASeconds ? Math.round(data.remainingETASeconds % 60) : 0;
+                    addLogEntry(`Dynamic ETA: ${etaMin}:${etaSec.toString().padStart(2, '0')}`, 'info');
+                }
+                if (data.batteryTimeRemaining !== undefined) {
+                    addLogEntry(`Battery time remaining: ${data.batteryTimeRemaining} min`, 'info');
+                }
+                addLogEntry(`Mission progress: ${data.missionProgress}%`, 'info');
+                addLogEntry(`Flight time: ${Math.floor(data.elapsedTime / 60)}:${(data.elapsedTime % 60).toString().padStart(2, '0')}`, 'info');
+            } else if (data.launchCountdown > 0) {
+                addLogEntry(`Launch sequence initiated - T-${data.launchCountdown}s`, 'deployment');
+            } else {
+                addLogEntry('UAV docked and ready', 'status');
+            }
+        }
+
+        function updateBatteryDisplay(level) {
+            const batteryElement = document.getElementById('batteryLevel');
+            const batteryFill = batteryElement.querySelector('.battery-fill');
+            
+            batteryElement.firstChild.textContent = `${level}%`;
+            batteryFill.style.width = `${level}%`;
+            
+            // Update battery color based on level
+            batteryFill.className = 'battery-fill ' + 
+                (level > 60 ? 'battery-high' : level > 30 ? 'battery-medium' : 'battery-low');
+        }
+
+        function addLogEntry(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            const timestamp = new Date().toLocaleString();
+            
+            let typeClass = '';
+            switch(type) {
+                case 'deployment': typeClass = 'status-warning'; break;
+                case 'status': typeClass = 'status-active'; break;
+                case 'error': typeClass = 'status-inactive'; break;
+                default: typeClass = '';
+            }
+            
+            logEntry.innerHTML = `
+                <span class="timestamp">[${timestamp}]</span>
+                <span class="${typeClass}">${message}</span>
+            `;
+            logContainer.appendChild(logEntry);
+        }
+
+        function refreshData() {
+            // Simulate refreshing data by generating new random data
+            const currentData = {
+                uavId: document.getElementById('uavTitle').textContent,
+                lat: parseFloat(document.getElementById('uavCoordinates').textContent.split('Lat: ')[1].split(',')[0]),
+                lng: parseFloat(document.getElementById('uavCoordinates').textContent.split('Lng: ')[1]),
+                isActive: Math.random() > 0.1, // 90% chance active
+                flightStatus: Math.random() > 0.7 ? 'In Flight' : 'Docked',
+                batteryLevel: Math.floor(Math.random() * 30 + 70), // 70-100%
+                flightTime: Math.floor(Math.random() * 120 + 30), // 30-150 minutes
+                altitude: Math.floor(Math.random() * 200 + 50), // 50-250 meters
+                speed: Math.random() > 0.7 ? Math.floor(Math.random() * 40 + 10) : 0, // 0 or 10-50 km/h
+                gpsSignal: Math.floor(Math.random() * 30 + 70), // 70-100%
+                temperature: (Math.random() * 15 + 20).toFixed(1), // 20-35°C
+                missionStatus: Math.random() > 0.6 ? 'Patrol' : 'Standby',
+                lastUpdate: new Date().toLocaleString()
+            };
+            updateDisplay(currentData);
+        }
+
+        // Auto-refresh data every second - ensure it's actually updating
+        setInterval(() => {
+            console.log('Refreshing UAV data at:', new Date().toLocaleTimeString());
+            loadUAVData();
+        }, 1000);
+        
+        // Force show mission progress module for testing
+        setTimeout(() => {
+            const module = document.getElementById('missionProgressModule');
+            if (module && module.style.display === 'none') {
+                console.log('Forcing mission progress module to show');
+                module.style.display = 'block';
+            }
+        }, 2000);
+
+        // Load data when page loads
+        window.addEventListener('load', loadUAVData);
+    </script>
+</body>
+</html>
